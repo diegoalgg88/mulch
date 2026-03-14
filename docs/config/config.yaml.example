@@ -1,0 +1,136 @@
+# Mulch Configuration Example
+# See: docs/config/README-CONFIG.md for setup guide
+# See: docs/config/DOMAINS-GUIDE.md for domain details
+
+# =============================================================================
+# PROJECT CONFIGURATION
+# =============================================================================
+# Project name and root directory
+
+project:
+  name: my-project
+  root: .
+
+# =============================================================================
+# DOMAINS CONFIGURATION
+# =============================================================================
+# List of expertise domains for this project
+# Add domains with: ml add <domain>
+
+domains:
+  - database
+  - security
+  - api-design
+  - testing
+  - performance
+
+# =============================================================================
+# RECORDS CONFIGURATION
+# =============================================================================
+# Default settings for expertise records
+
+records:
+  # Default type for new records
+  # Options: pattern, convention, decision, lesson
+  defaultType: convention
+
+  # Default tags for new records
+  defaultTags: []
+
+  # Enable auto-timestamping
+  autoTimestamp: true
+
+# =============================================================================
+# PRIME CONFIGURATION
+# =============================================================================
+# Settings for prime generation (ml prime)
+
+prime:
+  # Output format
+  # Options: markdown, json, text
+  format: markdown
+
+  # Include record IDs in output
+  includeIds: false
+
+  # Include metadata (author, source, confidence)
+  includeMetadata: false
+
+  # Group by type (pattern, convention, decision, lesson)
+  groupByType: true
+
+# =============================================================================
+# GIT INTEGRATION
+# =============================================================================
+# Settings for git sync and diff commands
+
+git:
+  # Enable automatic git sync
+  autoSync: false
+
+  # Commit message prefix
+  commitPrefix: "Mulch:"
+
+  # Branch to sync with
+  syncBranch: main
+
+# =============================================================================
+# VALIDATION CONFIGURATION
+# =============================================================================
+# Settings for record validation (ml validate)
+
+validation:
+  # Enable strict validation
+  strict: true
+
+  # Require tags on all records
+  requireTags: false
+
+  # Require type on all records
+  requireType: true
+
+  # Maximum content length
+  maxContentLength: 500
+
+# =============================================================================
+# COMPACT CONFIGURATION
+# =============================================================================
+# Settings for record compaction (ml compact)
+
+compact:
+  # Enable automatic compaction suggestions
+  autoSuggest: true
+
+  # Minimum similar records to suggest compaction
+  minSimilarRecords: 3
+
+  # Similarity threshold (0.0 - 1.0)
+  similarityThreshold: 0.7
+
+# =============================================================================
+# USAGE EXAMPLES
+# =============================================================================
+#
+# Initialize Mulch:
+#   ml init
+#
+# Add domains:
+#   ml add database
+#   ml add security
+#
+# Record expertise:
+#   ml record database 'Use HikariCP for connection pooling' --type convention
+#
+# Query expertise:
+#   ml query database 'connection pooling'
+#
+# Generate prime:
+#   ml prime > AGENTS.md
+#
+# Validate records:
+#   ml validate
+#
+# Sync with git:
+#   ml sync
+#
+# =============================================================================
