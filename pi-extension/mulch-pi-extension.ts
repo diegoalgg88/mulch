@@ -558,7 +558,11 @@ export default function (pi: ExtensionAPI) {
 	pi.registerCommand("ml", {
 		description: "Mulch domain expertise tracking",
 		getArgumentCompletions: (prefix: string) => {
-			const subcommands = ["status", "query", "learn", "init", "sync", "doctor"];
+			const subcommands = [
+				"status", "query", "learn", "init", "sync", "doctor",
+				"add", "record", "search", "prime", "validate", "upgrade",
+				"onboard", "ready", "diff", "compact"
+			];
 			const filtered = subcommands.filter((s) => s.startsWith(prefix));
 			return filtered.length > 0 ? filtered.map((s) => ({ value: s, label: s })) : null;
 		},
@@ -572,41 +576,119 @@ export default function (pi: ExtensionAPI) {
 				switch (subcommand) {
 					case "status":
 						output = await runMlCommandWithOutput("ml status", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Status displayed", "info");
+						return;
 					case "query":
 						const query = parts.slice(1).join(" ");
 						if (!query) {
-							ctx.ui?.notify?.("Usage: /ml query <terms>", "warning");
+							ctx.ui?.notify?.(
+								"Usage: /ml query <terms> [--domain <name>] [--type <type>]\n\n" +
+								"Examples:\n" +
+								"  /ml query database connection pooling\n" +
+								"  /ml query authentication --domain security\n" +
+								"  /ml query testing best practices --type pattern",
+								"info",
+							);
 							return;
 						}
-						output = await runMlCommandWithOutput(
-							`ml query "${query.replace(/"/g, '\\"')}"`,
-							ctx,
-						);
-						break;
+						output = await runMlCommandWithOutput(`ml query "${query.replace(/"/g, '\\"')}"`, ctx);
+						ctx.ui?.notify?.(output || "Query completed", "info");
+						return;
 					case "learn":
 						output = await runMlCommandWithOutput("ml learn", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Learn completed", "info");
+						return;
 					case "init":
 						output = await runMlCommandWithOutput("ml init", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Mulch initialized successfully", "info");
+						return;
 					case "sync":
 						output = await runMlCommandWithOutput("ml sync", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Sync completed", "info");
+						return;
 					case "doctor":
 						output = await runMlCommandWithOutput("ml doctor", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Health checks completed", "info");
+						return;
+					case "add":
+						const domain = parts.slice(1).join(" ");
+						if (!domain) {
+							ctx.ui?.notify?.("Usage: /ml add <domain>\n\nExamples:\n  /ml add database\n  /ml add security\n  /ml add api-design", "info");
+							return;
+						}
+						output = await runMlCommandWithOutput(`ml add "${domain.replace(/"/g, '\\"')}"`, ctx);
+						ctx.ui?.notify?.(output || `Domain '${domain}' added`, "info");
+						return;
+					case "record":
+						const recordArgs = parts.slice(1).join(" ");
+						if (!recordArgs) {
+							ctx.ui?.notify?.(
+								"Usage: /ml record <domain> [content] [--type <type>] [--tags <tags>]\n\n" +
+								"Examples:\n" +
+								"  /ml record database 'Use connection pooling with HikariCP'\n" +
+								"  /ml record security 'Implement rate limiting for auth endpoints' --type convention\n" +
+								"  /ml record api 'Use RESTful naming conventions' --tags api,rest",
+								"info",
+							);
+							return;
+						}
+						output = await runMlCommandWithOutput(`ml record ${recordArgs}`, ctx);
+						ctx.ui?.notify?.(output || "Record added", "info");
+						return;
+					case "search":
+						const searchArgs = parts.slice(1).join(" ");
+						if (!searchArgs) {
+							ctx.ui?.notify?.("Usage: /ml search <query> [--domain <name>]\n\nExamples:\n  /ml search connection pooling\n  /ml search auth --domain security", "info");
+							return;
+						}
+						output = await runMlCommandWithOutput(`ml search "${searchArgs.replace(/"/g, '\\"')}"`, ctx);
+						ctx.ui?.notify?.(output || "Search completed", "info");
+						return;
+					case "prime":
+						const primeDomains = parts.slice(1).join(" ");
+						output = await runMlCommandWithOutput(primeDomains ? `ml prime ${primeDomains}` : "ml prime", ctx);
+						ctx.ui?.notify?.(output || "Prime generated", "info");
+						return;
+					case "validate":
+						output = await runMlCommandWithOutput("ml validate", ctx);
+						ctx.ui?.notify?.(output || "Validation completed", "info");
+						return;
+					case "upgrade":
+						ctx.ui?.notify?.("Checking for Mulch updates...", "info");
+						output = await runMlCommandWithOutput("ml upgrade", ctx);
+						ctx.ui?.notify?.(output || "Upgrade check completed", "info");
+						return;
+					case "onboard":
+						output = await runMlCommandWithOutput("ml onboard", ctx);
+						ctx.ui?.notify?.(output || "Onboard snippet generated", "info");
+						return;
+					case "ready":
+						output = await runMlCommandWithOutput("ml ready", ctx);
+						ctx.ui?.notify?.(output || "Recently added records displayed", "info");
+						return;
+					case "diff":
+						const diffArgs = parts.slice(1).join(" ");
+						output = await runMlCommandWithOutput(diffArgs ? `ml diff ${diffArgs}` : "ml diff", ctx);
+						ctx.ui?.notify?.(output || "Diff completed", "info");
+						return;
+					case "compact":
+						const compactArgs = parts.slice(1).join(" ");
+						output = await runMlCommandWithOutput(compactArgs ? `ml compact ${compactArgs}` : "ml compact", ctx);
+						ctx.ui?.notify?.(output || "Compact completed", "info");
+						return;
 					case "":
 						// Show status by default
 						output = await runMlCommandWithOutput("ml status", ctx);
-						break;
+						ctx.ui?.notify?.(output || "Status displayed", "info");
+						return;
 					default:
 						ctx.ui?.notify?.(`Unknown subcommand: ${subcommand}`, "warning");
-						ctx.ui?.notify?.("Available: status, query, learn, init, sync, doctor", "info");
+						ctx.ui?.notify?.(
+							"Available: status, query, learn, init, sync, doctor, add, record, search, prime, validate, upgrade, onboard, ready, diff, compact",
+							"info",
+						);
 						return;
 				}
-
-				ctx.ui?.notify?.(output || "Command executed", "info");
 			} catch (error: any) {
 				ctx.ui?.notify?.(`Mulch error: ${error.message}`, "error");
 			}
